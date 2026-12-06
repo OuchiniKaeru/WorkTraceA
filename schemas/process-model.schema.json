@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://worktrace.local/schemas/process-model.schema.json",
+  "title": "WorkTrace A process model",
+  "type": "object",
+  "required": ["id", "name", "frequency_count", "confidence", "steps"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "frequency_count": { "type": "integer", "minimum": 1 },
+    "average_duration_ms": { "type": ["integer", "null"] },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "source": { "enum": ["observed", "ai_inferred", "reviewed"] },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["order", "action", "description", "observed", "confidence"],
+        "properties": {
+          "step_id": { "type": "string" },
+          "order": { "type": "integer", "minimum": 1 },
+          "action": { "type": "string" },
+          "application": { "type": "string" },
+          "description": { "type": "string" },
+          "observed": { "type": "boolean" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "signature": { "type": "string" },
+          "frequency_count": { "type": "integer" }
+        }
+      }
+    },
+    "dfg": {
+      "type": "object",
+      "properties": {
+        "nodes": { "type": "array" },
+        "edges": { "type": "array" }
+      }
+    }
+  }
+}

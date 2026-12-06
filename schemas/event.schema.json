@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://worktrace.local/schemas/event.schema.json",
+  "title": "WorkTrace A common event format",
+  "type": "object",
+  "required": ["event_id", "schema_version", "timestamp", "session_id", "source", "event_type", "actor", "attributes", "privacy"],
+  "properties": {
+    "event_id": { "type": "string", "minLength": 1 },
+    "schema_version": { "const": "1.0" },
+    "timestamp": { "type": "integer" },
+    "timestamp_iso": { "type": "string" },
+    "session_id": { "type": "string", "minLength": 1 },
+    "source": { "type": "string" },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "app.activated", "app.started", "app.stopped", "window.activated",
+        "file.created", "file.modified", "file.deleted", "file.renamed", "file.moved",
+        "session.started", "session.ended", "browser.navigation", "browser.download",
+        "office.workbook.opened", "office.workbook.saved", "office.sheet.changed",
+        "clipboard.copy_detected", "screen.snapshot_created", "agent.tool.started",
+        "agent.tool.completed", "agent.task.completed"
+      ]
+    },
+    "actor": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["human", "agent", "system"] },
+        "id": { "type": ["string", "null"] }
+      }
+    },
+    "application": {
+      "type": ["object", "null"],
+      "properties": {
+        "name": { "type": "string" },
+        "process_name": { "type": "string" },
+        "process_id": { "type": ["integer", "null"] },
+        "executable_path": { "type": ["string", "null"] }
+      }
+    },
+    "target": {
+      "type": ["object", "null"],
+      "properties": {
+        "type": { "type": "string" },
+        "path": { "type": ["string", "null"] },
+        "extension": { "type": ["string", "null"] },
+        "title": { "type": ["string", "null"] },
+        "url": { "type": ["string", "null"] }
+      }
+    },
+    "attributes": { "type": "object", "maxProperties": 32 },
+    "privacy": {
+      "type": "object",
+      "required": ["classification", "masked"],
+      "properties": {
+        "classification": { "enum": ["public", "internal", "confidential", "masked"] },
+        "masked": { "type": "boolean" }
+      }
+    }
+  }
+}

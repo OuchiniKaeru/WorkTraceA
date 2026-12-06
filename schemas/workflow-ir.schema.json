@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://worktrace.local/schemas/workflow-ir.schema.json",
+  "title": "WorkTrace A Workflow IR",
+  "type": "object",
+  "required": ["ir_version", "workflow", "requirements", "source_process_model_id", "generated_at"],
+  "properties": {
+    "ir_version": { "const": "1.0" },
+    "source_process_model_id": { "type": "string", "minLength": 1 },
+    "generated_at": { "type": "string" },
+    "generator": { "type": "string" },
+    "workflow": {
+      "type": "object",
+      "required": ["id", "name", "trigger", "nodes", "edges"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "trigger": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "enum": ["manual", "schedule", "file_created", "interval"] },
+            "schedule": { "type": ["string", "null"] },
+            "timezone": { "type": ["string", "null"] }
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "name", "config"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "type": { "type": "string", "minLength": 1 },
+              "name": { "type": "string" },
+              "config": { "type": "object" }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "properties": {
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "source_port": { "type": "string", "default": "next" },
+              "target_port": { "type": "string", "default": "in" }
+            }
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "description"],
+        "properties": {
+          "type": { "enum": ["user_input", "human_review", "unsupported_node", "missing_capability"] },
+          "key": { "type": ["string", "null"] },
+          "description": { "type": "string" }
+        }
+      }
+    }
+  }
+}
